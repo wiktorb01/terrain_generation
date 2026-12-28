@@ -1,21 +1,20 @@
 #pragma once
 
 #include <filesystem>
+#include <glad/glad.h>
+#include <vector>
 
 class Shader {
   public:
     unsigned int id{};
 
-    /**
-     * Creates a shader program from shader sources
-     * @param vertexShaderSource -> path to vertex shader
-     * @param fragmentShaderSource -> path to fragment shader
-     */
-    Shader(
-        const std::filesystem::path &vertexShaderSource,
-        const std::filesystem::path &fragmentShaderSource
-    );
+    void add_shader(const std::filesystem::path &, GLenum);
+
+    void compile_shader_program();
 
     // Activate the shader program
     void use();
+
+  private:
+    std::vector<unsigned int> shaders;
 };

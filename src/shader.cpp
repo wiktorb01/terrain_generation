@@ -12,7 +12,7 @@
 
 #include <logger.hpp>
 
-int checkShaderCompilation(unsigned int shader_id) {
+int check_shader_compilation(unsigned int shader_id) {
     int success;
     char infoLog[512];
     glGetShaderiv(shader_id, GL_COMPILE_STATUS, &success);
@@ -24,7 +24,7 @@ int checkShaderCompilation(unsigned int shader_id) {
     return 0;
 }
 
-int checkProgramLinking(unsigned int program_id) {
+int check_program_linking(unsigned int program_id) {
     int success;
     char infoLog[512];
     glGetProgramiv(program_id, GL_LINK_STATUS, &success);
@@ -37,7 +37,7 @@ int checkProgramLinking(unsigned int program_id) {
     return 0;
 }
 
-std::optional<std::string> readFile(const std::filesystem::path &filePath) {
+std::optional<std::string> read_file(const std::filesystem::path &filePath) {
     // If relative path, resolve against the compile-time project root directory
     // this value is defined in cmake
     std::filesystem::path resolvedPath =
@@ -81,43 +81,41 @@ std::optional<std::string> readFile(const std::filesystem::path &filePath) {
     return buffer;
 }
 
-Shader::Shader(
-    const std::filesystem::path &vertexShaderSource,
-    const std::filesystem::path &fragmentShaderSource
-) {
-    // Read shaders from files and compile them
-    unsigned int vertexShader{glCreateShader(GL_VERTEX_SHADER)},
-        fragmentShader{glCreateShader(GL_FRAGMENT_SHADER)};
-    auto vertSrc = readFile(vertexShaderSource);
-    auto fragSrc = readFile(fragmentShaderSource);
-    if (!vertSrc.has_value() || !fragSrc.has_value()) {
+void Shader::add_shader(const std::filesystem::path &shader_path, GLenum type) {
+    unsigned int shader_id{glCreateShader(type)};
+    auto shader_src = read_file(shader_path);
+    if (!shader_src.has_value()) {
+        error(std::format("Failed to find shader in {}", shader_path.c_str()));
         return;
     }
 
-    const char *vertSrcPtr = vertSrc->c_str();
-    const char *fragSrcPtr = fragSrc->c_str();
-    glShaderSource(vertexShader, 1, &vertSrcPtr, NULL);
-    glShaderSource(fragmentShader, 1, &fragSrcPtr, NULL);
-    glCompileShader(vertexShader);
-    glCompileShader(fragmentShader);
-    if (checkShaderCompilation(vertexShader) || checkShaderCompilation(fragmentShader)) {
+    const char *shader_src_ptr = shader_src->c_str();
+    glShaderSource(shader_id, 1, &shader_src_ptr, NULL);
+    glCompileShader(shader_id);
+    if (check_shader_compilation(shader_id)) {
+        error(std::format("Failed to compile shader from {}", shader_path.c_str()));
         return;
     }
 
-    // Create a program and link it with relevant shaders attached
-    unsigned int shaderProgram{glCreateProgram()};
-    glAttachShader(shaderProgram, vertexShader);
-    glAttachShader(shaderProgram, fragmentShader);
-    glLinkProgram(shaderProgram);
-    if (checkProgramLinking(shaderProgram)) {
-        return;
+    this->shaders.push_back(shader_id);
+}
+
+void Shader::compile_shader_program() {
+    unsigned int shader_program{glCreateProgram()};
+    for (auto shader_id : this->shaders) {
+        glAttachShader(shader_program, shader_id);
     }
 
-    // Update this shaders id if all succeeded
-    this->id = shaderProgram;
-    // Clear shaders
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
+    glLinkProgram(shader_program);
+    if (check_program_linking(shader_program)) {
+        error("Failed to compile shader program");
+        return;
+    }
+    this->id = shader_program;
+
+    for (auto shader_id : shaders) {
+        glDeleteShader(shader_id);
+    }
 }
 
 void Shader::use() {

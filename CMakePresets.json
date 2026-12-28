@@ -1,0 +1,42 @@
+{
+    "version": 8,
+    "configurePresets": [
+        {
+            "name": "debug",
+            "displayName": "Debug",
+            "description": "Using compilers: C = /opt/gcc-15/bin/gcc, CXX = /opt/gcc-15/bin/g++",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/install/${presetName}",
+                "CMAKE_C_COMPILER": "/opt/gcc-15/bin/gcc",
+                "CMAKE_CXX_COMPILER": "/opt/gcc-15/bin/g++",
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_CXX_FLAGS": "-O0 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion -fno-omit-frame-pointer -fsanitize=undefined,address",
+                "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=undefined,address"
+            }
+        },
+        {
+            "name": "release",
+            "displayName": "Release",
+            "description": "Using compilers: C = /opt/gcc-15/bin/gcc, CXX = /opt/gcc-15/bin/g++",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/install/${presetName}",
+                "CMAKE_C_COMPILER": "/opt/gcc-15/bin/gcc",
+                "CMAKE_CXX_COMPILER": "/opt/gcc-15/bin/g++",
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_COMPILE_COMMANDS": "-02 -Wall -Wextra -Wpedantic"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "debug",
+            "configurePreset": "debug"
+        },
+        {
+            "name": "release",
+            "configurePreset": "release"
+        }
+    ]
+}

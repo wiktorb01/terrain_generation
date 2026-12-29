@@ -39,8 +39,8 @@ void Window::init() {
         error("Failed to create a window");
         return;
     }
-
     glfwSetWindowUserPointer(window, this);
+
     glfwSetFramebufferSizeCallback(window, on_framebuffer_resize);
     glfwSetWindowSizeCallback(window, on_window_resize);
     glfwSetKeyCallback(window, key_callback);
@@ -76,13 +76,13 @@ void Window::set_projection_perspective(
     this->update_projection_matrix();
 }
 
-void Window::set_projection_orthographic(float near_plane, float far_plane, float ortho_height) {
-    this->nearPlane      = near_plane;
-    this->farPlane       = far_plane;
-    this->orthoHeightVal = ortho_height;
-    this->projectionType = ProjectionType::ORTHOGRAPHIC;
-    this->update_projection_matrix();
-}
+// void Window::set_projection_orthographic(float near_plane, float far_plane, float ortho_height) {
+//     this->nearPlane      = near_plane;
+//     this->farPlane       = far_plane;
+//     this->orthoHeightVal = ortho_height;
+//     this->projectionType = ProjectionType::ORTHOGRAPHIC;
+//     this->update_projection_matrix();
+// }
 
 void Window::recalculate_vectors() {
     glm::vec3 front;

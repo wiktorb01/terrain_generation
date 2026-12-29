@@ -1,11 +1,16 @@
 #pragma once
 
+#include "global_variables.hpp"
 #include <glad/glad.h>
 
 #include <GLFW/glfw3.h>
 #include <glm/ext/matrix_float4x4.hpp>
 #include <glm/ext/vector_float3.hpp>
 
+/**
+ *  @brief  This class initializes the GLFWwindow and sets it up for use.
+ *  @note   There should exist only one object of this type.
+ */
 struct Window {
     enum class ProjectionType {
         PERSPECTIVE  = 0,
@@ -53,14 +58,7 @@ struct Window {
 
     void update();
 
-    void set_projection_perspective(
-        float fov, float min_fov, float max_fov, float near_plane = 0.1f, float far_plane = 100.0f
-    );
-
-    void set_projection_orthographic(
-        float near_plane = -100.0f, float far_plane = 100.0f, float ortho_height = 10.0f
-    );
-
+  private:
     void recalculate_vectors();
 
     void update_projection_matrix();
